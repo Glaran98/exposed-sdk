@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exposed SDK • Demo Tailwind</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    /* scrollbar suave para áreas de código/log */
+    pre::-webkit-scrollbar, .scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    pre::-webkit-scrollbar-thumb, .scroll-thin::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Topbar -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-white/80 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold">EX</span>
+        <div>
+          <h1 class="text-base font-semibold leading-tight">Exposed SDK • Demo</h1>
+          <p class="text-xs text-slate-500 -mt-0.5">Vanilla JS + Tailwind (CDN)</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Hero / Status geral -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-semibold">Status do SDK</h2>
+              <p class="text-sm text-slate-500">Inicialize, limpe a instância e acompanhe a sessão atual.</p>
+            </div>
+            <div id="sdkPill" class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm border-red-200 text-red-700 bg-red-50">
+              <span class="h-2 w-2 rounded-full bg-red-500"></span>
+              Não inicializado
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button id="initBtn" class="h-10 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">Inicializar Instância</button>
+            <button id="destroyBtn" disabled class="h-10 rounded-xl bg-slate-200 text-slate-600 text-sm font-medium cursor-not-allowed">Limpar Instância</button>
+            <button id="updateSessionBtn" disabled class="h-10 rounded-xl bg-amber-500/90 text-white text-sm font-medium hover:bg-amber-500 transition">Atualizar Sessão</button>
+          </div>
+          <div id="sessionBanner" class="hidden mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-sm text-slate-700"><strong>Sessão:</strong> <span id="sessionId">-</span></div>
+          </div>
+          <div id="errorBox" class="hidden mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-700 text-sm">
+            <strong>Erro:</strong> <span id="errorMessage">-</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm h-full">
+          <h3 class="text-base font-semibold mb-4">Ações Rápidas</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="includeFacial" class="text-sm">Incluir verificação facial</label>
+              <input id="includeFacial" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            </div>
+            <button id="verifyBtn" disabled class="w-full h-10 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">Verificar Identidade</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade principal: Configuração • Resultado • Sessão -->
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <!-- Configuração -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Configuração -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h3 class="text-base font-semibold">Configuração do SDK</h3>
+                <p class="text-sm text-slate-500 mb-4">Defina as chaves e recursos habilitados.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1" for="apiUrl">URL da API</label>
+                        <input id="apiUrl" type="text"
+                               class="w-full h-10 rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500"
+                               value="http://localhost:3000"/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" for="apiKey">Chave da API</label>
+                        <input id="apiKey" type="text"
+                               class="w-full h-10 rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500"
+                               value="sua-api-key"/>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label for="enableBehavioralTracking" class="text-sm">Rastreamento comportamental</label>
+                        <input id="enableBehavioralTracking" type="checkbox" checked
+                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label for="enableFacialCapture" class="text-sm">Captura facial</label>
+                        <input id="enableFacialCapture" type="checkbox"
+                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-semibold">Log de Eventos</h3>
+                    <button id="clearLogBtn"
+                            class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm hover:bg-slate-50">
+                        Limpar
+                    </button>
+                </div>
+                <div id="logContainer"
+                     class="scroll-thin h-64 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 text-[13px] leading-relaxed">
+                    <div class="text-sky-700">Aguardando inicialização do SDK...</div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Resultado -->
+      <div class="xl:col-span-2 space-y-6">
+        <div id="resultCard" class="hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <h3 class="text-base font-semibold">Resultado da Verificação</h3>
+            <span id="decisionBadge" class="hidden rounded-full px-2.5 py-0.5 text-xs font-medium border">Decisão</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50">
+              <div class="text-xs text-slate-500">Decisão</div>
+              <div id="decisionText" class="text-lg font-semibold">-</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50">
+              <div class="text-xs text-slate-500">Score</div>
+              <div class="text-lg font-semibold"><span id="scoreText">-</span>/100</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50">
+              <div class="text-xs text-slate-500">Sessão</div>
+              <div id="resultSessionId" class="text-sm font-mono break-all">-</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50">
+              <div class="text-xs text-slate-500">Tempo de processamento</div>
+              <div class="text-lg font-semibold"><span id="processingTime">-</span>ms</div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-sm font-semibold mb-2">Razões</h4>
+              <ul id="reasonsList" class="list-disc pl-5 text-sm space-y-1"></ul>
+            </div>
+            <div>
+              <h4 class="text-sm font-semibold mb-2">Dados Completos</h4>
+              <pre id="fullResult" class="h-64 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 text-[13px]"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sessão -->
+        <div id="sessionCard" class="hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 class="text-base font-semibold mb-4">Dados da Sessão</h3>
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-sm font-semibold mb-2">Fingerprint</h4>
+              <pre id="fingerprintData" class="h-56 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 text-[13px]"></pre>
+            </div>
+            <div>
+              <h4 class="text-sm font-semibold mb-2">Comportamental</h4>
+              <pre id="behavioralData" class="h-56 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 text-[13px]"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Script: Simulação do SDK e UI -->
+  <script>
+    class exposedSdk {
+      constructor() {
+        this.isInitialized = false;
+        this.sessionId = null;
+        this.config = null;
+      }
+      async init(config) {
+        logLine('Inicializando SDK com configuração:', config);
+        this.config = config;
+        this.sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11);
+        // Simula latência
+        await new Promise(r => setTimeout(r, 400));
+        this.isInitialized = true;
+        logLine('SDK inicializado com sucesso. Sessão: ' + this.sessionId);
+        return true;
+      }
+      async verifyIdentity(options = {}) {
+        if (!this.isInitialized) throw new Error('SDK não inicializado');
+        logLine('Iniciando verificação de identidade...', options);
+        await new Promise(r => setTimeout(r, 1400));
+        const score = Math.round(Math.random() * 100);
+        let decision = 'review';
+        if (score >= 80) decision = 'allow';
+        else if (score < 50) decision = 'deny';
+        const result = {
+          score,
+          decision,
+          reasons: [
+            'Análise de fingerprint concluída',
+            'Dados comportamentais coletados',
+            options.includeFacial ? 'Verificação facial realizada' : 'Verificação facial não solicitada'
+          ],
+          sessionId: this.sessionId,
+          timestamp: new Date().toISOString(),
+          processingTime: Math.floor(1200 + Math.random() * 600)
+        };
+        logLine('Verificação concluída:', result);
+        return result;
+      }
+      getSessionData() {
+        if (!this.isInitialized) return null;
+        return {
+          sessionId: this.sessionId,
+          fingerprint: {
+            userAgent: navigator.userAgent,
+            language: navigator.language,
+            platform: navigator.platform,
+            screenResolution: `${screen.width}x${screen.height}`,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timestamp: Date.now()
+          },
+          behavioral: {
+            totalEvents: Math.floor(Math.random() * 100),
+            duration: Math.floor(Math.random() * 300000),
+            eventCounts: {
+              click: Math.floor(Math.random() * 20),
+              scroll: Math.floor(Math.random() * 15),
+              keystroke: Math.floor(Math.random() * 10)
+            }
+          }
+        };
+      }
+      destroy() {
+        logLine('Destruindo SDK...');
+        this.isInitialized = false;
+        this.sessionId = null;
+        this.config = null;
+      }
+    }
+
+    // Instância
+    let sdk = null;
+
+    // Elementos
+    const el = {
+      initBtn: document.getElementById('initBtn'),
+      destroyBtn: document.getElementById('destroyBtn'),
+      verifyBtn: document.getElementById('verifyBtn'),
+      updateSessionBtn: document.getElementById('updateSessionBtn'),
+      sdkPill: document.getElementById('sdkPill'),
+      sessionBanner: document.getElementById('sessionBanner'),
+      sessionId: document.getElementById('sessionId'),
+      errorBox: document.getElementById('errorBox'),
+      errorMessage: document.getElementById('errorMessage'),
+      includeFacial: document.getElementById('includeFacial'),
+      apiUrl: document.getElementById('apiUrl'),
+      apiKey: document.getElementById('apiKey'),
+      enableBehavioralTracking: document.getElementById('enableBehavioralTracking'),
+      enableFacialCapture: document.getElementById('enableFacialCapture'),
+      // Resultado
+      resultCard: document.getElementById('resultCard'),
+      decisionBadge: document.getElementById('decisionBadge'),
+      decisionText: document.getElementById('decisionText'),
+      scoreText: document.getElementById('scoreText'),
+      resultSessionId: document.getElementById('resultSessionId'),
+      processingTime: document.getElementById('processingTime'),
+      reasonsList: document.getElementById('reasonsList'),
+      fullResult: document.getElementById('fullResult'),
+      // Sessão
+      sessionCard: document.getElementById('sessionCard'),
+      fingerprintData: document.getElementById('fingerprintData'),
+      behavioralData: document.getElementById('behavioralData'),
+      // Log
+      logContainer: document.getElementById('logContainer'),
+      clearLogBtn: document.getElementById('clearLogBtn')
+    };
+
+    // Utilidades UI
+    function setSDKStatus(initialized) {
+      if (initialized) {
+        el.sdkPill.className = 'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm border-emerald-200 text-emerald-700 bg-emerald-50';
+        el.sdkPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-500"></span> Inicializado';
+        el.initBtn.disabled = true;
+        el.initBtn.classList.add('opacity-60','cursor-not-allowed');
+        el.destroyBtn.disabled = false;
+        el.destroyBtn.className = 'h-10 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-black transition';
+        el.verifyBtn.disabled = false;
+        el.verifyBtn.classList.remove('opacity-60','cursor-not-allowed');
+        el.updateSessionBtn.disabled = false;
+      } else {
+        el.sdkPill.className = 'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm border-red-200 text-red-700 bg-red-50';
+        el.sdkPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-red-500"></span> Não inicializado';
+        el.initBtn.disabled = false;
+        el.initBtn.classList.remove('opacity-60','cursor-not-allowed');
+        el.destroyBtn.disabled = true;
+        el.destroyBtn.className = 'h-10 rounded-xl bg-slate-200 text-slate-600 text-sm font-medium cursor-not-allowed';
+        el.verifyBtn.disabled = true;
+        el.verifyBtn.classList.add('opacity-60','cursor-not-allowed');
+        el.updateSessionBtn.disabled = true;
+        el.sessionBanner.classList.add('hidden');
+        el.sessionCard.classList.add('hidden');
+        el.resultCard.classList.add('hidden');
+      }
+      hideError();
+    }
+
+    function updateSessionData() {
+      if (!sdk || !sdk.isInitialized) return;
+      const data = sdk.getSessionData();
+      if (!data) return;
+      el.sessionId.textContent = data.sessionId;
+      el.sessionBanner.classList.remove('hidden');
+      el.fingerprintData.textContent = JSON.stringify(data.fingerprint, null, 2);
+      el.behavioralData.textContent = JSON.stringify(data.behavioral, null, 2);
+      el.sessionCard.classList.remove('hidden');
+    }
+
+    function getDecisionMeta(decision) {
+      switch (decision) {
+        case 'allow': return { text: 'Permitir', classes: 'border-emerald-200 text-emerald-700 bg-emerald-50' };
+        case 'deny': return { text: 'Negar', classes: 'border-rose-200 text-rose-700 bg-rose-50' };
+        case 'review': return { text: 'Revisar', classes: 'border-amber-200 text-amber-700 bg-amber-50' };
+        default: return { text: 'Desconhecido', classes: 'border-slate-200 text-slate-700 bg-slate-50' };
+      }
+    }
+
+    function showError(msg) {
+      el.errorMessage.textContent = msg;
+      el.errorBox.classList.remove('hidden');
+    }
+    function hideError() { el.errorBox.classList.add('hidden'); }
+
+    function logLine(message, data) {
+      const time = new Date().toLocaleTimeString();
+      const row = document.createElement('div');
+      row.className = 'text-[13px] text-slate-700';
+      row.innerHTML = `[${time}] ${message}` + (data ? `<pre class="mt-1 whitespace-pre-wrap text-[12px] text-slate-600">${escapeHtml(JSON.stringify(data, null, 2))}</pre>` : '');
+      el.logContainer.appendChild(row);
+      el.logContainer.scrollTop = el.logContainer.scrollHeight;
+    }
+    function escapeHtml(str){return str.replace(/[&<>\"]/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[s]));}
+
+    // Eventos
+    el.initBtn.addEventListener('click', async () => {
+      try {
+        sdk = new exposedSdk();
+        await sdk.init({
+          apiUrl: el.apiUrl.value,
+          apiKey: el.apiKey.value,
+          enableBehavioralTracking: el.enableBehavioralTracking.checked,
+          enableFacialCapture: el.enableFacialCapture.checked
+        });
+        setSDKStatus(true);
+        updateSessionData();
+      } catch (e) { showError('Erro ao inicializar SDK: ' + e.message); }
+    });
+
+    el.destroyBtn.addEventListener('click', () => {
+      if (!sdk) return;
+      sdk.destroy();
+      sdk = null;
+      setSDKStatus(false);
+    });
+
+    el.updateSessionBtn.addEventListener('click', () => updateSessionData());
+
+    el.verifyBtn.addEventListener('click', async () => {
+      if (!sdk || !sdk.isInitialized) return showError('SDK não inicializado');
+      hideError();
+      el.verifyBtn.disabled = true;
+      el.verifyBtn.classList.add('opacity-60','cursor-not-allowed');
+      el.verifyBtn.textContent = 'Verificando...';
+      try {
+        const res = await sdk.verifyIdentity({ includeFacial: el.includeFacial.checked });
+        const meta = getDecisionMeta(res.decision);
+        el.resultCard.classList.remove('hidden');
+        el.decisionBadge.className = `inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-xs font-medium border ${meta.classes}`;
+        el.decisionBadge.textContent = meta.text;
+        el.decisionText.textContent = meta.text;
+        el.scoreText.textContent = res.score;
+        el.resultSessionId.textContent = res.sessionId;
+        el.processingTime.textContent = Math.round(res.processingTime);
+        el.reasonsList.innerHTML = '';
+        res.reasons.forEach(r => { const li = document.createElement('li'); li.textContent = r; el.reasonsList.appendChild(li); });
+        el.fullResult.textContent = JSON.stringify(res, null, 2);
+        updateSessionData();
+      } catch (e) { showError('Erro na verificação: ' + e.message); }
+      finally {
+        el.verifyBtn.disabled = false;
+        el.verifyBtn.classList.remove('opacity-60','cursor-not-allowed');
+        el.verifyBtn.textContent = 'Verificar Identidade';
+      }
+    });
+
+    el.clearLogBtn.addEventListener('click', () => {
+      el.logContainer.innerHTML = '<div class="text-[13px] text-slate-500">Log limpo.</div>';
+    });
+
+    // Estado inicial
+    setSDKStatus(false);
+  </script>
+</body>
+</html>
